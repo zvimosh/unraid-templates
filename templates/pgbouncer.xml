@@ -16,7 +16,7 @@
   <WebUI/>
   <TemplateURL>https://raw.githubusercontent.com/zvimosh/unraid-templates/main/templates/pgbouncer.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/zvimosh/unraid-templates/main/images/pgbouncer.png</Icon>
-  <ExtraParams>-e LISTEN_PORT=6432 --stop-signal=SIGINT --health-cmd='nc -z 127.0.0.1 6432' --health-interval=30s --health-timeout=5s --health-start-period=15s --health-retries=3</ExtraParams>
+  <ExtraParams>--stop-signal=SIGINT --health-cmd='nc -z 127.0.0.1 6432' --health-interval=30s --health-timeout=5s --health-start-period=15s --health-retries=3</ExtraParams>
   <PostArgs/>
   <Requires>A PostgreSQL server reachable from this container. When using your own pgbouncer.ini, it must contain listen_port = 6432.</Requires>
   <Date>2026-11-30</Date>
@@ -34,6 +34,7 @@
   <Config Name="DB_NAME" Target="DB_NAME" Default="" Mode="" Description="Database to expose. Empty passes through all databases." Type="Variable" Display="always" Required="false" Mask="false"/>
   <Config Name="AUTH_TYPE" Target="AUTH_TYPE" Default="scram-sha-256|md5|plain|trust|hba|cert" Mode="" Description="Client authentication method." Type="Variable" Display="always" Required="false" Mask="false">scram-sha-256</Config>
   <Config Name="POOL_MODE" Target="POOL_MODE" Default="session|transaction|statement" Mode="" Description="When a server connection is returned to the pool." Type="Variable" Display="always" Required="false" Mask="false">session</Config>
+  <Config Name="LISTEN_PORT" Target="LISTEN_PORT" Default="6432" Mode="" Description="Port PgBouncer listens on inside the container. Leave at 6432: the Port mapping and healthcheck expect it. Change the host side with Port instead." Type="Variable" Display="advanced" Required="true" Mask="false">6432</Config>
   <Config Name="MAX_CLIENT_CONN" Target="MAX_CLIENT_CONN" Default="200" Mode="" Description="Maximum client connections." Type="Variable" Display="advanced" Required="false" Mask="false">200</Config>
   <Config Name="DEFAULT_POOL_SIZE" Target="DEFAULT_POOL_SIZE" Default="20" Mode="" Description="Server connections per user and database pair." Type="Variable" Display="advanced" Required="false" Mask="false">20</Config>
   <Config Name="MIN_POOL_SIZE" Target="MIN_POOL_SIZE" Default="" Mode="" Description="Minimum server connections kept open per pool." Type="Variable" Display="advanced" Required="false" Mask="false"/>

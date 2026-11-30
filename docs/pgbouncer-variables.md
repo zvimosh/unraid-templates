@@ -32,12 +32,12 @@ This maps every variable the image accepts to its `pgbouncer.ini` setting. For e
 | `STATS_USERS` | Yes, advanced | Optional | none | `stats_users` | Ignored |
 | `AUTH_USER` | Yes, advanced | Optional | none | `auth_user` | Ignored |
 | `AUTH_QUERY` | Yes, advanced | Optional | PgBouncer built-in query | `auth_query` | Ignored |
+| `LISTEN_PORT` | Yes, advanced | Required, keep `6432` | `6432` (image default `5432`) | `listen_port` | Ignored. **Your ini must set `listen_port = 6432`**, because the healthcheck and container port expect 6432 |
 
 ## Set by the template in Extra Parameters
 
 | Setting | Value | `pgbouncer.ini` equivalent | With your own `pgbouncer.ini` |
 |---|---|---|---|
-| `LISTEN_PORT` | `6432` (image default `5432`) | `listen_port` | Ignored. **Your ini must set `listen_port = 6432`**, because the healthcheck and container port expect 6432 |
 | `--stop-signal=SIGINT` | Docker stop signal | n/a | Used. A "safe shutdown" that waits for running transactions, not for every client to disconnect |
 | `--health-cmd='nc -z 127.0.0.1 6432'` | TCP healthcheck | n/a | Used |
 
