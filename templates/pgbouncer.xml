@@ -20,6 +20,7 @@
   <PostArgs/>
   <Requires>A PostgreSQL server reachable from this container. When using your own pgbouncer.ini, it must contain listen_port = 6432.</Requires>
   <Date>2026-11-30</Date>
+  <License>ISC</License>
   <Changes>
 ### 2026-11-30
 - Initial release.
