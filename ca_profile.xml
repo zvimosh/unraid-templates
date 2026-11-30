@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Maintainer>
+  <Icon>https://raw.githubusercontent.com/zvimosh/unraid-templates/main/images/pgbouncer.png</Icon>
+  <Profile>Templates for infrastructure apps on Unraid, starting with PgBouncer.</Profile>
+  <WebPage>https://github.com/zvimosh/unraid-templates</WebPage>
+</Maintainer>

@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>pgbouncer</Name>
+  <Repository>edoburu/pgbouncer:latest</Repository>
+  <Registry>https://hub.docker.com/r/edoburu/pgbouncer</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/zvimosh/unraid-templates/issues</Support>
+  <Shell>sh</Shell>
+  <GitHub>https://github.com/zvimosh/unraid-templates/blob/main/docs/pgbouncer.md</GitHub>
+  <ReadMe>https://github.com/zvimosh/unraid-templates/blob/main/docs/pgbouncer.md</ReadMe>
+  <Project>https://www.pgbouncer.org</Project>
+  <Overview>PgBouncer(https://www.pgbouncer.org) - Lightweight connection pooler for PostgreSQL. Point your apps at PgBouncer instead of PostgreSQL to share a small pool of server connections. Configure it with the variables below, or mount a folder with your own pgbouncer.ini and userlist.txt.</Overview>
+  <Category>Tools:Utilities Network:Other</Category>
+  <ExtraSearchTerms>postgres postgresql pooler connection pool database pgbouncer</ExtraSearchTerms>
+  <WebUI/>
+  <TemplateURL>https://raw.githubusercontent.com/zvimosh/unraid-templates/main/templates/pgbouncer.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/zvimosh/unraid-templates/main/images/pgbouncer.png</Icon>
+  <ExtraParams>-e LISTEN_PORT=6432 --stop-signal=SIGINT --health-cmd='nc -z 127.0.0.1 6432' --health-interval=30s --health-timeout=5s --health-start-period=15s --health-retries=3</ExtraParams>
+  <PostArgs/>
+  <Requires>A PostgreSQL server reachable from this container. When using your own pgbouncer.ini, it must contain listen_port = 6432.</Requires>
+  <Date>2026-11-30</Date>
+  <Changes>
+### 2026-11-30
+- Initial release.
+  </Changes>
+  <Config Name="Port" Target="6432" Default="6432" Mode="tcp" Description="Port clients connect to." Type="Port" Display="always" Required="true" Mask="false">6432</Config>
+  <Config Name="Config" Target="/etc/pgbouncer" Default="/mnt/cache/appdata/pgbouncer" Mode="rw" Description="Optional. Folder with your own pgbouncer.ini and userlist.txt (files must be readable by others). Leave empty to configure with variables." Type="Path" Display="always" Required="false" Mask="false"/>
+  <Config Name="DB_HOST" Target="DB_HOST" Default="" Mode="" Description="PostgreSQL host or container name. Not used with your own pgbouncer.ini." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="DB_PORT" Target="DB_PORT" Default="5432" Mode="" Description="PostgreSQL port." Type="Variable" Display="always" Required="false" Mask="false">5432</Config>
+  <Config Name="DB_USER" Target="DB_USER" Default="" Mode="" Description="PostgreSQL user. Also added to userlist.txt." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="DB_PASSWORD" Target="DB_PASSWORD" Default="" Mode="" Description="Password for DB_USER." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="DB_NAME" Target="DB_NAME" Default="" Mode="" Description="Database to expose. Empty passes through all databases." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="AUTH_TYPE" Target="AUTH_TYPE" Default="scram-sha-256|md5|plain|trust|hba|cert" Mode="" Description="Client authentication method." Type="Variable" Display="always" Required="false" Mask="false">scram-sha-256</Config>
+  <Config Name="POOL_MODE" Target="POOL_MODE" Default="session|transaction|statement" Mode="" Description="When a server connection is returned to the pool." Type="Variable" Display="always" Required="false" Mask="false">session</Config>
+  <Config Name="MAX_CLIENT_CONN" Target="MAX_CLIENT_CONN" Default="200" Mode="" Description="Maximum client connections." Type="Variable" Display="advanced" Required="false" Mask="false">200</Config>
+  <Config Name="DEFAULT_POOL_SIZE" Target="DEFAULT_POOL_SIZE" Default="20" Mode="" Description="Server connections per user and database pair." Type="Variable" Display="advanced" Required="false" Mask="false">20</Config>
+  <Config Name="MIN_POOL_SIZE" Target="MIN_POOL_SIZE" Default="" Mode="" Description="Minimum server connections kept open per pool." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="RESERVE_POOL_SIZE" Target="RESERVE_POOL_SIZE" Default="" Mode="" Description="Extra connections allowed when a pool is exhausted." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="MAX_DB_CONNECTIONS" Target="MAX_DB_CONNECTIONS" Default="" Mode="" Description="Maximum server connections per database." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="ADMIN_USERS" Target="ADMIN_USERS" Default="" Mode="" Description="Comma-separated users allowed on the admin console." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="STATS_USERS" Target="STATS_USERS" Default="" Mode="" Description="Comma-separated users allowed read-only SHOW commands." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="AUTH_USER" Target="AUTH_USER" Default="" Mode="" Description="User for looking up passwords with AUTH_QUERY." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="AUTH_QUERY" Target="AUTH_QUERY" Default="" Mode="" Description="Query used with AUTH_USER to look up passwords." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+</Container>
