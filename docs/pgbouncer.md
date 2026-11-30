@@ -62,8 +62,4 @@ The template sets `--stop-signal=SIGINT`. Docker's default `SIGTERM` makes PgBou
 
 - **`server login has been failing`**: PostgreSQL wasn't ready or rejected the login. Check the start order and wait time, and the credentials.
 - **Container exits at start with "You must set DB_HOST env"**: you are in variable mode without `DB_HOST`.
-- **`ERROR evdns_base_new failed`, then the container exits (code 139)**: PgBouncer runs as UID 70 and can't read the container's `/etc/resolv.conf`.
-  - **Why:** Docker creates that file in its data directory. If the directory has restrictive ACLs, the file ends up `0640` and unreadable to non-root users. A common cause is permissions edited from Windows over SMB on the `system` share. Check with `ls -l /var/lib/docker/containers/<id>/resolv.conf` and `getfacl /var/lib/docker/containers`.
-  - **Workaround (file mode):** put a readable `resolv.conf` (`nameserver 127.0.0.11` and `options ndots:0` on a custom network) in your config directory, and add `resolv_conf = /etc/pgbouncer/resolv.conf` under `[pgbouncer]` in `pgbouncer.ini`.
-  - **Proper fix:** remove the restrictive ACLs from the Docker data directory.
 - **Permission denied on pgbouncer.ini**: the files must be readable by others, e.g. `chmod 644` (or Unraid's default `666`).
