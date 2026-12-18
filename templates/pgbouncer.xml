@@ -16,12 +16,16 @@
   <WebUI/>
   <TemplateURL>https://raw.githubusercontent.com/zvimosh/unraid-templates/main/templates/pgbouncer.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/zvimosh/unraid-templates/main/images/pgbouncer.png</Icon>
-  <ExtraParams>--stop-signal=SIGINT --health-cmd='nc -z 127.0.0.1 6432' --health-interval=30s --health-timeout=5s --health-start-period=15s --health-retries=3</ExtraParams>
+  <ExtraParams>--user=root --stop-signal=SIGINT --health-cmd='nc -z 127.0.0.1 6432' --health-interval=30s --health-timeout=5s --health-start-period=15s --health-retries=3</ExtraParams>
   <PostArgs/>
-  <Requires>A PostgreSQL server reachable from this container. When using your own pgbouncer.ini, it must contain listen_port = 6432.</Requires>
-  <Date>2026-11-30</Date>
+  <TailscaleStateDir>/etc/pgbouncer/.tailscale_state</TailscaleStateDir>
+  <Requires>A PostgreSQL server reachable from this container. When using your own pgbouncer.ini, it must contain listen_port = 6432 and user = postgres.</Requires>
+  <Date>2026-12-18</Date>
   <License>ISC</License>
   <Changes>
+### 2026-12-18
+- Tailscale support: the container starts as root so Unraid's Tailscale hook can run; PgBouncer still drops to user postgres. Your own pgbouncer.ini now needs user = postgres.
+- Tailscale state is kept in the Config folder (Tailscale State Directory).
 ### 2026-11-30
 - Initial release.
   </Changes>
