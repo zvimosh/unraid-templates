@@ -38,8 +38,15 @@ This maps every variable the image accepts to its `pgbouncer.ini` setting. For e
 
 | Setting | Value | `pgbouncer.ini` equivalent | With your own `pgbouncer.ini` |
 |---|---|---|---|
+| `--user=root` | Container starts as root | n/a. PgBouncer then switches to the ini's `user` | Used. **Your ini must set `user = postgres`**, or PgBouncer exits with "should not run as root". Needed for Unraid's Tailscale hook |
 | `--stop-signal=SIGINT` | Docker stop signal | n/a | Used. A "safe shutdown" that waits for running transactions, not for every client to disconnect |
 | `--health-cmd='nc -z 127.0.0.1 6432'` | TCP healthcheck | n/a | Used |
+
+## Set by the template for Tailscale
+
+| Setting | Value | Notes |
+|---|---|---|
+| Tailscale State Directory (`<TailscaleStateDir>`) | `/etc/pgbouncer/.tailscale_state` | Used only when **Use Tailscale** is on. Passed as `TAILSCALE_STATE_DIR` to Unraid's Tailscale hook, which keeps the container's tailnet identity there |
 
 ## Always written by the image in variable mode
 
