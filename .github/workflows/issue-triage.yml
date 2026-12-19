@@ -14,6 +14,11 @@ on:
         description: Issue number to triage (for testing)
         required: true
         type: number
+      dry_run:
+        description: Dry run (call Claude but only print what would be posted; skip the form check)
+        required: false
+        default: true
+        type: boolean
 
 permissions: {}
 
@@ -35,6 +40,7 @@ jobs:
     env:
       TRIAGE_ISSUE: ${{ github.event.issue.number || inputs.issue_number }}
       GH_TOKEN: ${{ github.token }}
+      TRIAGE_DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
       # Claude API through workload identity federation: the job's GitHub OIDC
       # token is exchanged for a short-lived Claude API token. No stored key.
       # The IDs below are repository variables (Settings > Variables), not secrets.
@@ -46,6 +52,7 @@ jobs:
 
       - name: Close issues that skipped the forms
         id: form
+        if: env.TRIAGE_DRY_RUN != '1'
         continue-on-error: true
         run: python3 .github/scripts/issue_checks.py form-check
 
