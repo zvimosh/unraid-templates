@@ -27,7 +27,7 @@ Docker templates for [Unraid](https://unraid.net/) Community Applications.
 
 Open an [issue](https://github.com/zvimosh/unraid-templates/issues/new/choose) and pick the form that fits. Every new issue gets an automatic first reply, usually an AI answer drawn from the docs in this repository, and the maintainer follows up. Issues are public: leave out passwords, keys, domains and IP addresses.
 
-Issues where you were asked for more information close after 21 days without a reply. Comment any time to keep one open.
+Issues where you were asked for more information close after 21 days without a reply. Comment any time to keep one open. Closed issues lock after 30 days without activity; for a similar problem, open a new issue and link the old one.
 
 ## License
 

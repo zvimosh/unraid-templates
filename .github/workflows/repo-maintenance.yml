@@ -1,0 +1,60 @@
+name: Repository maintenance
+
+# Daily:
+# - Stale: only issues labeled waiting-for-reply (the reporter was asked for
+#   something) can go stale and close. Issues waiting on the maintainer never
+#   close by a bot.
+# - Lock: closed issues with no activity for 30 days are locked, so new
+#   reports start as new issues (with the form) instead of replies to old ones.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: repo-maintenance
+
+jobs:
+  stale:
+    if: github.repository == 'zvimosh/unraid-templates'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          only-labels: waiting-for-reply
+          days-before-stale: 14
+          days-before-close: 7
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: stale
+          close-issue-reason: not_planned
+          stale-issue-message: >-
+            This issue is waiting for more information from the reporter and has had no reply
+            for 14 days. It will be closed in 7 days unless someone replies. Comment any time to
+            keep it open.
+          close-issue-message: >-
+            Closing because the requested information didn't arrive. Comment with the details
+            and the issue can be reopened.
+
+  lock:
+    if: github.repository == 'zvimosh/unraid-templates'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - uses: dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c # v6.0.2
+        with:
+          process-only: issues
+          issue-inactive-days: 30
+          issue-lock-reason: resolved
+          issue-comment: >-
+            This issue has been closed for 30 days, so it's now locked. If you have a similar
+            problem, please open a new issue and link this one.

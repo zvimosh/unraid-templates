@@ -1,7 +1,9 @@
 name: Issue triage
 
-# First reply to every new issue: an AI answer from the docs when a Claude
-# secret is set, otherwise (or if the AI step fails) a short standard reply.
+# 1. Issues that skipped the forms are closed with a pointer to them (no AI).
+# 2. First reply to every other new issue: an AI answer from the docs when
+#    Claude API federation is configured, otherwise (or if the AI step fails)
+#    a standard reply.
 
 on:
   issues:
@@ -20,31 +22,44 @@ concurrency:
 
 jobs:
   triage:
-    # Skip issues the maintainer opens; manual runs always go.
-    if: github.event_name == 'workflow_dispatch' || github.event.issue.user.login != github.repository_owner
+    # Skip issues the maintainer or a bot opens; manual runs always go.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.user.login != github.repository_owner && github.event.issue.user.type != 'Bot')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       issues: write
+      id-token: write # only for the Claude API token exchange
     env:
       TRIAGE_ISSUE: ${{ github.event.issue.number || inputs.issue_number }}
       GH_TOKEN: ${{ github.token }}
-      HAS_CLAUDE_AUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
+      # Claude API through workload identity federation: the job's GitHub OIDC
+      # token is exchanged for a short-lived Claude API token. No stored key.
+      # The IDs below are repository variables (Settings > Variables), not secrets.
+      HAS_CLAUDE_AUTH: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID != '' && vars.ANTHROPIC_ORGANIZATION_ID != '' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: AI first reply and labels
-        if: env.HAS_CLAUDE_AUTH == 'true'
+      - name: Close issues that skipped the forms
+        id: form
         continue-on-error: true
-        uses: anthropics/claude-code-action@v1
+        run: python3 .github/scripts/issue_checks.py form-check
+
+      - name: AI first reply and labels
+        if: env.HAS_CLAUDE_AUTH == 'true' && steps.form.outputs.ok != 'false'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         env:
           CLAUDE_CODE_SCRIPT_CAPS: '{"triage-gh.py":15}'
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           github_token: ${{ github.token }}
           # Issues come from anyone; this job can only read code and edit issues.
           allowed_non_write_users: "*"
@@ -92,5 +107,5 @@ jobs:
                  change that password or key.
                - Don't add a signature; the tool adds a note that the reply is automatic.
       - name: Standard reply if there is no automatic reply yet
-        if: always()
+        if: always() && steps.form.outputs.ok != 'false'
         run: ./.github/scripts/triage-gh.py fallback

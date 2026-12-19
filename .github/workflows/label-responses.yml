@@ -1,0 +1,58 @@
+name: Label responses
+
+# Canned replies when the maintainer adds a label (the Radarr / label-actions
+# pattern). Labels added by workflows don't trigger this: GitHub doesn't start
+# workflows from GITHUB_TOKEN events, and the sender check skips other bots.
+#
+#   needs-logs  ask for the container log and settings; wait for the reporter
+#   fixed       explain how a template fix reaches existing installs; close
+#   duplicate   point to the original issue; close
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  respond:
+    if: >-
+      github.event.sender.type != 'Bot' &&
+      contains(fromJSON('["needs-logs","fixed","duplicate"]'), github.event.label.name)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+      LABEL: ${{ github.event.label.name }}
+    steps:
+      - name: Reply
+        run: |
+          case "$LABEL" in
+            needs-logs)
+              gh issue comment "$NUMBER" --repo "$REPO" --body "To look into this, please add:
+
+          - the container log: Docker tab → container icon → **Logs**, the lines around the error;
+          - the settings you changed from the template defaults (network type, Extra Parameters, Tailscale, your own config file);
+          - your Unraid version.
+
+          Remove passwords, keys, domains and IP addresses first: this issue is public."
+              gh issue edit "$NUMBER" --repo "$REPO" --add-label waiting-for-reply --remove-label needs-maintainer || true
+              ;;
+            fixed)
+              gh issue close "$NUMBER" --repo "$REPO" --reason completed --comment "This is fixed in the template on \`main\`. Thanks for reporting it!
+
+          - **New installs** get the fix after Community Applications' next update.
+          - **Existing installs** keep their saved settings, because Unraid doesn't change a container you already set up. Follow the steps in the comment above to apply the fix to yours.
+
+          If it still doesn't work, comment here and the maintainer will take another look."
+              gh issue edit "$NUMBER" --repo "$REPO" --remove-label waiting-for-reply --remove-label needs-maintainer || true
+              ;;
+            duplicate)
+              gh issue close "$NUMBER" --repo "$REPO" --reason "not planned" --comment "Closing as a duplicate. Please follow the original issue linked above and add any new details there."
+              gh issue edit "$NUMBER" --repo "$REPO" --remove-label waiting-for-reply --remove-label needs-maintainer || true
+              ;;
+          esac

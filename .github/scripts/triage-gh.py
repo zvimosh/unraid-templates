@@ -19,7 +19,7 @@ import sys
 
 MARKER = "<!-- issue-triage-reply -->"
 MAX_REPLY = 3500
-PROTECTED_LABELS = {"stale", "wontfix", "invalid", "good first issue", "help wanted"}
+PROTECTED_LABELS = {"stale", "wontfix", "invalid", "fixed", "needs-logs", "good first issue", "help wanted"}
 ALLOWED_LINK_HOSTS = {
     "github.com", "raw.githubusercontent.com", "docs.unraid.net", "forums.unraid.net",
     "hub.docker.com", "www.pgbouncer.org", "pgbouncer.org", "tailscale.com",

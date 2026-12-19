@@ -1,0 +1,32 @@
+name: Hide suspicious comments
+
+# Public repos get "here's the fix" comments that link to malware archives or
+# download-and-run commands. Hide (minimize as spam) such comments from people
+# new to this repository. Hiding is reversible from the comment's menu. No AI.
+
+on:
+  issue_comment:
+    types: [created, edited]
+
+permissions: {}
+
+jobs:
+  check:
+    if: >-
+      github.event.comment.user.type != 'Bot' &&
+      contains(fromJSON('["NONE","FIRST_TIMER","FIRST_TIME_CONTRIBUTOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - run: python3 .github/scripts/issue_checks.py comment-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_NODE_ID: ${{ github.event.comment.node_id }}
