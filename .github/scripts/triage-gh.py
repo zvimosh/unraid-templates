@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""The only tool the AI triage step may run. Every action is bound to one issue.
+"""Posts the triage reply and labels. Every action is bound to one issue.
 
 The issue number comes from the TRIAGE_ISSUE environment variable, which the
-workflow sets from the event, so the caller cannot point it at another issue.
+workflow sets from the event, so no caller can point it at another issue.
+ai_reply.py posts the AI's reply through here, so the same checks apply to it:
+at most one reply, existing non-protected labels only, @mentions broken,
+unlisted links and token-like strings removed.
 
   view              show the issue (title, body, labels, comments)
   labels            list the repository's labels
