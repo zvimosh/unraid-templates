@@ -1,0 +1,50 @@
+name: Template problem
+description: Something doesn't work with one of the templates.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Before you paste logs or settings, **remove passwords, keys, tokens, domains and IP addresses**. This issue is public.
+  - type: dropdown
+    id: template
+    attributes:
+      label: Template
+      options:
+        - pgbouncer
+    validations:
+      required: true
+  - type: input
+    id: unraid-version
+    attributes:
+      label: Unraid version
+      placeholder: "7.3.3"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings you changed from the template defaults
+      description: For example network type, Extra Parameters, Tailscale, or using your own config file.
+  - type: textarea
+    id: log
+    attributes:
+      label: Container log
+      description: Docker tab → container icon → Logs. Paste the lines around the error.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I read the template's documentation.
+          required: true
+        - label: I removed passwords, keys and other private details from this issue.
+          required: true

@@ -1,0 +1,25 @@
+name: Idea or new template
+description: Suggest a change to a template, or a new app to template.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of request?
+      options:
+        - Change to an existing template
+        - New template
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: What would you like?
+      description: For a new template, include the app's name, its Docker image and a link to its docs.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What would it let you do?

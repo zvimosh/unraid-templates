@@ -1,0 +1,23 @@
+name: Question
+description: Ask how to set something up.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Don't include passwords, keys, domains or IP addresses.
+  - type: dropdown
+    id: template
+    attributes:
+      label: Template
+      options:
+        - pgbouncer
+        - Not about a specific template
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true

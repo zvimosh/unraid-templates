@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""The only tool the AI triage step may run. Every action is bound to one issue.
+
+The issue number comes from the TRIAGE_ISSUE environment variable, which the
+workflow sets from the event, so the caller cannot point it at another issue.
+
+  view              show the issue (title, body, labels, comments)
+  labels            list the repository's labels
+  search QUERY      search this repository's issues (for duplicates)
+  label NAME...     add labels (existing ones only, protected ones refused)
+  reply TEXT        post the one automatic reply (refused if one exists)
+  fallback          post a short standard reply if no automatic reply exists
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+MARKER = "<!-- issue-triage-reply -->"
+MAX_REPLY = 3500
+PROTECTED_LABELS = {"stale", "wontfix", "invalid", "good first issue", "help wanted"}
+ALLOWED_LINK_HOSTS = {
+    "github.com", "raw.githubusercontent.com", "docs.unraid.net", "forums.unraid.net",
+    "hub.docker.com", "www.pgbouncer.org", "pgbouncer.org", "tailscale.com",
+}
+AI_FOOTER = (
+    "\n\n---\n"
+    "<sub>🤖 Automatic first reply, written by AI from this repository's docs. "
+    "It can be wrong. The maintainer has been notified and will follow up.</sub>\n"
+    + MARKER
+)
+FALLBACK_TEXT = (
+    "Thanks for opening this issue! The maintainer has been notified and will reply as soon as possible.\n\n"
+    "If you haven't already, please add your Unraid version, the settings you changed from the template "
+    "defaults, and the container log around the error. Remove passwords, keys, domains and IP addresses "
+    "first: this issue is public.\n\n" + MARKER
+)
+
+DRY_RUN = os.environ.get("TRIAGE_DRY_RUN") == "1"
+
+
+def fail(msg):
+    print(f"error: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def issue_number():
+    n = os.environ.get("TRIAGE_ISSUE", "")
+    if not re.fullmatch(r"[0-9]+", n):
+        fail("TRIAGE_ISSUE is not set to an issue number")
+    return n
+
+
+def repo():
+    r = os.environ.get("GITHUB_REPOSITORY", "")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", r):
+        fail("GITHUB_REPOSITORY is not set")
+    return r
+
+
+def gh(*args, capture=True):
+    cmd = ["gh", *args]
+    if DRY_RUN and args[0] in ("issue",) and args[1] in ("edit", "comment"):
+        print("DRY RUN:", json.dumps(cmd, ensure_ascii=False))
+        return ""
+    res = subprocess.run(cmd, capture_output=capture, text=True)
+    if res.returncode != 0:
+        fail(f"gh {args[0]} {args[1]} failed: {res.stderr.strip()[:300]}")
+    return res.stdout
+
+
+def has_auto_reply():
+    if DRY_RUN and os.environ.get("TRIAGE_DRY_HAS_REPLY") is not None:
+        return os.environ["TRIAGE_DRY_HAS_REPLY"] == "1"
+    out = gh("issue", "view", issue_number(), "--repo", repo(), "--json", "comments")
+    comments = json.loads(out or "{}").get("comments", [])
+    return any(MARKER in (c.get("body") or "") for c in comments)
+
+
+def clean_reply(text):
+    text = text.replace(MARKER, "")
+    # No pings: break @mentions with a zero-width joiner.
+    text = re.sub(r"@(?=[A-Za-z0-9-])", "@\u200d", text)
+
+    def check_url(m):
+        url = m.group(0)
+        host = re.sub(r"^https?://", "", url, flags=re.I).split("/")[0].split(":")[0].lower()
+        return url if host in ALLOWED_LINK_HOSTS else "(link removed)"
+
+    text = re.sub(r"https?://[^\s)\]>\"']+", check_url, text, flags=re.I)
+    text = text.strip()
+    if not text:
+        fail("empty reply")
+    if len(text) > MAX_REPLY:
+        text = text[:MAX_REPLY].rstrip() + " …"
+    return text
+
+
+def main(argv):
+    if not argv:
+        fail(__doc__)
+    cmd, args = argv[0], argv[1:]
+    n, r = issue_number(), repo()
+    if cmd == "view" and not args:
+        print(gh("issue", "view", n, "--repo", r, "--comments"))
+    elif cmd == "labels" and not args:
+        print(gh("label", "list", "--repo", r, "--limit", "200"))
+    elif cmd == "search" and len(args) == 1:
+        print(gh("search", "issues", args[0], "--repo", r, "--limit", "10"))
+    elif cmd == "label" and args:
+        out = gh("label", "list", "--repo", r, "--limit", "200", "--json", "name")
+        existing = {l["name"] for l in json.loads(out or "[]")}
+        wanted = [l for l in args if l in existing and l not in PROTECTED_LABELS]
+        skipped = [l for l in args if l not in wanted]
+        if wanted:
+            gh("issue", "edit", n, "--repo", r, *sum((["--add-label", l] for l in wanted), []))
+        print(f"added: {wanted}; skipped: {skipped}")
+    elif cmd == "reply" and len(args) == 1:
+        if has_auto_reply():
+            fail("an automatic reply already exists on this issue")
+        gh("issue", "comment", n, "--repo", r, "--body", clean_reply(args[0]) + AI_FOOTER)
+        print("reply posted")
+    elif cmd == "fallback" and not args:
+        if has_auto_reply():
+            print("automatic reply already exists; nothing to do")
+        else:
+            gh("issue", "comment", n, "--repo", r, "--body", FALLBACK_TEXT)
+            print("fallback reply posted")
+    else:
+        fail(f"unknown or malformed command: {cmd}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
