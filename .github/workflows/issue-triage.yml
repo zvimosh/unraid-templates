@@ -61,13 +61,15 @@ jobs:
           anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           github_token: ${{ github.token }}
-          # Issues come from anyone; this job can only read code and edit issues.
+          # Issues come from anyone. The agent can read only the checkout (the deny
+          # rules keep it out of /proc and the runner's files, where tokens live),
+          # and its one GitHub tool strips anything token-like from replies.
           allowed_non_write_users: "*"
           claude_args: >-
             --model claude-sonnet-5-5
             --max-turns 20
-            --allowedTools "Read,Glob,Grep,Bash(./.github/scripts/triage-gh.py:*)"
-            --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"
+            --allowedTools "Read(./**),Glob,Grep,Bash(./.github/scripts/triage-gh.py:*)"
+            --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**),Read(//sys/**),Read(//home/**),Read(//root/**),Read(//tmp/**),Read(//etc/**),Read(//var/**),Read(//run/**),Read(//opt/**),Read(//usr/**),Read(~/**)"
           prompt: |
             You give the first reply to a new GitHub issue in this repository: Unraid Docker
             templates (templates/*.xml) with their docs (README.md, docs/*.md).

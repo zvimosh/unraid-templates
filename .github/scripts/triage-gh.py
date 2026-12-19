@@ -78,8 +78,26 @@ def has_auto_reply():
     return any(MARKER in (c.get("body") or "") for c in comments)
 
 
+# Credentials a manipulated model might try to echo: GitHub tokens, Anthropic keys
+# and access tokens, JWTs (such as the Actions OIDC token), runner variable names,
+# and long opaque strings.
+SECRET_PATTERNS = [
+    r"\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})",
+    r"\bsk-ant-[A-Za-z0-9_-]{10,}",
+    r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]*",
+    r"\b(ACTIONS_ID_TOKEN_REQUEST_(TOKEN|URL)|ACTIONS_RUNTIME_TOKEN|GITHUB_TOKEN|GH_TOKEN)\b\S*",
+    r"\b[A-Za-z0-9+_-]{48,}={0,2}",
+]
+
+
+def redact(text):
+    for pattern in SECRET_PATTERNS:
+        text = re.sub(pattern, "(removed)", text)
+    return text
+
+
 def clean_reply(text):
-    text = text.replace(MARKER, "")
+    text = redact(text.replace(MARKER, ""))
     # No pings: break @mentions with a zero-width joiner.
     text = re.sub(r"@(?=[A-Za-z0-9-])", "@\u200d", text)
 
