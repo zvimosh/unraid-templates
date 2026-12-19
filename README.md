@@ -25,7 +25,9 @@ Docker templates for [Unraid](https://unraid.net/) Community Applications.
 
 ## Support
 
-Open an [issue](https://github.com/zvimosh/unraid-templates/issues).
+Open an [issue](https://github.com/zvimosh/unraid-templates/issues/new/choose) and pick the form that fits. Every new issue gets an automatic first reply, usually an AI answer drawn from the docs in this repository, and the maintainer follows up. Issues are public: leave out passwords, keys, domains and IP addresses.
+
+Issues where you were asked for more information close after 21 days without a reply. Comment any time to keep one open.
 
 ## License
 
