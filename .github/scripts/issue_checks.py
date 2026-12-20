@@ -49,11 +49,17 @@ def env(name, pattern):
     return value
 
 
+def shown(cmd):
+    """The command for the dry-run log, with comment text replaced by its length."""
+    return [f"<{len(a)} characters>" if i and cmd[i - 1] in ("--body", "--comment") else a
+            for i, a in enumerate(cmd)]
+
+
 def gh(*args):
     cmd = ["gh", *args]
     writes = args[:2] in (("issue", "close"), ("issue", "edit")) or args[:2] == ("api", "graphql")
     if DRY_RUN and writes:
-        print("DRY RUN:", json.dumps(cmd, ensure_ascii=False))
+        print("DRY RUN:", json.dumps(shown(cmd), ensure_ascii=False))
         return ""
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:

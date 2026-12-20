@@ -62,10 +62,16 @@ def repo():
     return r
 
 
+def shown(cmd):
+    """The command for the dry-run log, with comment text replaced by its length."""
+    return [f"<{len(a)} characters>" if i and cmd[i - 1] in ("--body", "--comment") else a
+            for i, a in enumerate(cmd)]
+
+
 def gh(*args, capture=True):
     cmd = ["gh", *args]
     if DRY_RUN and args[0] in ("issue",) and args[1] in ("edit", "comment"):
-        print("DRY RUN:", json.dumps(cmd, ensure_ascii=False))
+        print("DRY RUN:", json.dumps(shown(cmd), ensure_ascii=False))
         return ""
     res = subprocess.run(cmd, capture_output=capture, text=True)
     if res.returncode != 0:

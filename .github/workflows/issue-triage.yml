@@ -43,8 +43,9 @@ jobs:
       TRIAGE_DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
       # Claude API through workload identity federation: the job's GitHub OIDC
       # token is exchanged for a short-lived Claude API token. No stored key.
-      # The IDs below are repository variables (Settings > Variables), not secrets.
-      HAS_CLAUDE_AUTH: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID != '' && vars.ANTHROPIC_ORGANIZATION_ID != '' }}
+      # The IDs are repository secrets so the run logs mask them. They are
+      # identifiers, not credentials: the rule only accepts this repo's token.
+      HAS_CLAUDE_AUTH: ${{ secrets.ANTHROPIC_FEDERATION_RULE_ID != '' && secrets.ANTHROPIC_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,10 +75,10 @@ jobs:
         continue-on-error: true
         env:
           ANTHROPIC_IDENTITY_TOKEN_FILE: ${{ runner.temp }}/anthropic-oidc.jwt
-          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
-          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
-          SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
-          WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ secrets.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ secrets.ANTHROPIC_ORGANIZATION_ID }}
+          SERVICE_ACCOUNT_ID: ${{ secrets.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
         run: |
           # The optional IDs are passed only when set; an empty value would count as set.
           if [ -n "$SERVICE_ACCOUNT_ID" ]; then export ANTHROPIC_SERVICE_ACCOUNT_ID="$SERVICE_ACCOUNT_ID"; fi
