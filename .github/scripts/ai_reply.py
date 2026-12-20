@@ -42,6 +42,9 @@ Fill in the JSON fields:
 - category: bug, enhancement, question or documentation.
 - template: the template the issue is about, or "none".
 - needs_info: true if your reply asks the reporter for information.
+- answered: true only if the docs fully answer the issue and your reply gives that
+  whole answer without guessing. False for bugs that need investigating, feature
+  requests, or anything the docs don't cover.
 - possible_duplicates: numbers of OPEN issues from <similar_issues> that clearly report
   the same thing. Usually empty. When in doubt, leave it empty.
 - reply: your reply, in GitHub Markdown:
@@ -106,10 +109,11 @@ def main():
             "category": {"type": "string", "enum": CATEGORIES},
             "template": {"type": "string", "enum": [*templates, "none"]},
             "needs_info": {"type": "boolean"},
+            "answered": {"type": "boolean"},
             "possible_duplicates": {"type": "array", "items": {"type": "integer"}},
             "reply": {"type": "string"},
         },
-        "required": ["category", "template", "needs_info", "possible_duplicates", "reply"],
+        "required": ["category", "template", "needs_info", "answered", "possible_duplicates", "reply"],
         "additionalProperties": False,
     }
 
@@ -148,11 +152,15 @@ def main():
         labels.append(category)
     if template != "none" and f"template: {template}" in repo_labels:
         labels.append(f"template: {template}")
-    labels.append("waiting-for-reply" if result.get("needs_info") else "needs-maintainer")
+    # Answered or asking for details: the reporter is next. A reply from them moves the
+    # issue to needs-maintainer (reporter-replied.yml); silence lets it go stale and close.
+    needs_info = result.get("needs_info") is True
+    answered = result.get("answered") is True and not needs_info
+    labels.append("waiting-for-reply" if needs_info or answered else "needs-maintainer")
 
     if dupes:
         reply = reply.rstrip() + "\n\nPossibly related: " + ", ".join(f"#{n}" for n in dupes)
-    helper("reply", reply)
+    helper("reply", *(["--answered"] if answered else []), reply)
     helper("label", *labels)
     usage = response.usage
     print(f"model={response.model} input_tokens={usage.input_tokens} output_tokens={usage.output_tokens}")

@@ -11,7 +11,9 @@ unlisted links and token-like strings removed.
   labels            list the repository's labels
   search QUERY      search this repository's issues (for duplicates)
   label NAME...     add labels (existing ones only, protected ones refused)
-  reply TEXT        post the one automatic reply (refused if one exists)
+  reply [--answered] TEXT
+                    post the one automatic reply (refused if one exists);
+                    --answered asks the reporter to close it if it helped
   fallback          post a short standard reply if no automatic reply exists
 """
 import json
@@ -27,11 +29,11 @@ ALLOWED_LINK_HOSTS = {
     "github.com", "raw.githubusercontent.com", "docs.unraid.net", "forums.unraid.net",
     "hub.docker.com", "www.pgbouncer.org", "pgbouncer.org", "tailscale.com",
 }
-AI_FOOTER = (
-    "\n\n---\n"
-    "<sub>🤖 Automatic first reply, written by AI from this repository's docs. "
-    "It can be wrong. The maintainer has been notified and will follow up.</sub>\n"
-    + MARKER
+AI_NOTE = "🤖 Automatic first reply, written by AI from this repository's docs. It can be wrong."
+AI_FOOTER = f"\n\n---\n<sub>{AI_NOTE} The maintainer has been notified and will follow up.</sub>\n" + MARKER
+AI_FOOTER_ANSWERED = (
+    f"\n\n---\n<sub>{AI_NOTE} If this solves it, please close the issue. "
+    "If not, reply here and the maintainer will take a look.</sub>\n" + MARKER
 )
 FALLBACK_TEXT = (
     "Thanks for opening this issue! The maintainer has been notified and will reply as soon as possible.\n\n"
@@ -143,10 +145,11 @@ def main(argv):
         if wanted:
             gh("issue", "edit", n, "--repo", r, *sum((["--add-label", l] for l in wanted), []))
         print(f"added: {wanted}; skipped: {skipped}")
-    elif cmd == "reply" and len(args) == 1:
+    elif cmd == "reply" and (len(args) == 1 or (len(args) == 2 and args[0] == "--answered")):
         if has_auto_reply():
             fail("an automatic reply already exists on this issue")
-        gh("issue", "comment", n, "--repo", r, "--body", clean_reply(args[0]) + AI_FOOTER)
+        footer = AI_FOOTER_ANSWERED if len(args) == 2 else AI_FOOTER
+        gh("issue", "comment", n, "--repo", r, "--body", clean_reply(args[-1]) + footer)
         print("reply posted")
     elif cmd == "fallback" and not args:
         if has_auto_reply():

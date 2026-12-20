@@ -2,8 +2,8 @@ name: Repository maintenance
 
 # Daily:
 # - Stale: only issues labeled waiting-for-reply (the reporter was asked for
-#   something) can go stale and close. Issues waiting on the maintainer never
-#   close by a bot.
+#   something, or the automatic reply answered it) can go stale and close.
+#   Issues waiting on the maintainer are never closed by a bot.
 # - Lock: closed issues with no activity for 30 days are locked, so new
 #   reports start as new issues (with the form) instead of replies to old ones.
 
@@ -36,7 +36,7 @@ jobs:
           stale-issue-label: stale
           close-issue-reason: not_planned
           stale-issue-message: >-
-            This issue is waiting for more information from the reporter and has had no reply
+            This issue is waiting for a reply from the reporter and has had none
             for 14 days. It will be closed in 7 days unless someone replies. Comment any time to
             keep it open.
           close-issue-message: >-
